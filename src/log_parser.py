@@ -128,11 +128,11 @@ class LogParser(object):
             self.__parse_seed(line, line_number)
         if line.startswith('Initialized player with Variant') and self.state.player == -1:
             self.__parse_player(line)
-        if self.opt.game_version in ["Repentance", "Repentance+"] and line.startswith('Level::Init') and self.state.greedmode == 1: # Store the line of the first floor in Repentance because we can detect if we are in greed mode only after this line in the log
+        if self.opt.game_version in ["Repentance", "Repentance+"] and line.startswith('Level::Init') and self.state.greedmode == 0: # Store the line of the first floor in Repentance because we can detect if we are in greed mode only after this line in the log
             self.first_line = line
             self.curse_first_floor = ""
         elif line.startswith('Level::Init'):
-            self.__parse_floor(line, line_number)   
+            self.__parse_floor(line, line_number)
         if line.startswith('Room'):
             self.__parse_room(line)
             if self.opt.game_version in ["Repentance", "Repentance+"]:
@@ -219,9 +219,8 @@ class LogParser(object):
                 self.state.item_list = []
                 self.state.reset_transformations()
                 self.state.modified = True
-            elif self.state.greedmode == 1:
-                if room_id in self.greed_mode_starting_rooms:
-                    self.state.greedmode = 2
+            elif self.state.greedmode == 0:
+                self.state.greedmode = 1 if room_id in self.greed_mode_starting_rooms else 2
                 self.__parse_floor(self.first_line, line_number)
                 self.__parse_curse(self.curse_first_floor)
 
@@ -284,7 +283,7 @@ class LogParser(object):
             self.curse_first_floor = ""
 
         # Greed mode
-        if (alt == '3' and self.opt.game_version not in ["Repentance", "Repentance+"]) or (self.opt.game_version in ["Repentance", "Repentance+"] and self.state.greedmode == 2):
+        if (alt == '3' and self.opt.game_version not in ["Repentance", "Repentance+"]) or (self.opt.game_version in ["Repentance", "Repentance+"] and self.state.greedmode == 1):
             floor_id += 'g'
         self.state.add_floor(Floor(floor_id))
         self.state.export_state()
