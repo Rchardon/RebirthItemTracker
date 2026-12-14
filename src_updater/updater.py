@@ -81,6 +81,7 @@ class Updater(object):
         self.update_thread = None
         self.update_step = None
         self.update_error = None
+        self.patch_notes_button = False
 
         self.options_file = wdir_prefix + "options.json"
         if not os.path.isfile(self.options_file):
@@ -141,6 +142,12 @@ class Updater(object):
 
     def check_update_status(self):
         self.label['text'] = "Updating, please wait...\n" + self.update_step.value
+
+        if self.patch_notes_button is False:
+            self.viewpatchnotes = Button(self.root, text="View Patch Notes", command=self.view_patch_notes)
+            self.viewpatchnotes.pack()
+            self.patch_notes_button = True
+
         if self.update_step == UpdateStep.DONE:
             self.root.destroy()
             return
@@ -174,6 +181,9 @@ class Updater(object):
     def open_report_page(self):
         webbrowser.open("https://github.com/rchardon/RebirthItemTracker/issues", autoraise=True)
         self.root.destroy()
+
+    def view_patch_notes(self):
+        webbrowser.open("https://github.com/rchardon/RebirthItemTracker/releases/tag/" + self.latest_version, autoraise=True)
 
     def do_update(self):
         try:
@@ -280,6 +290,5 @@ def main():
         log_error("Error with tracker updater outside of the actual update process\n" + traceback.format_exc())
 
 main()
-
 
 
